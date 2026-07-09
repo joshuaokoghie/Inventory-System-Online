@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Sale } from '../types';
 import { apiService } from '../services/api';
 
@@ -6,7 +6,7 @@ export const useSales = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const getSales = async (page: number = 1, limit: number = 50) => {
+  const getSales = useCallback(async (page: number = 1, limit: number = 50) => {
     setLoading(true);
     setError(null);
     try {
@@ -19,9 +19,9 @@ export const useSales = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const getAllSales = async (): Promise<Sale[]> => {
+  const getAllSales = useCallback(async (): Promise<Sale[]> => {
     setLoading(true);
     setError(null);
     try {
@@ -49,9 +49,9 @@ export const useSales = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const getTodaySales = async () => {
+  const getTodaySales = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -63,9 +63,9 @@ export const useSales = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const getSalesByDate = async (date: string): Promise<Sale[]> => {
+  const getSalesByDate = useCallback(async (date: string): Promise<Sale[]> => {
     try {
       const sales = await apiService.getCashierSalesByDate(date);
       return sales;
@@ -81,7 +81,7 @@ export const useSales = () => {
       
       return filtered;
     }
-  };
+  }, [getAllSales]);
 
   return {
     loading,

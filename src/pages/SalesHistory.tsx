@@ -4,14 +4,14 @@ import { Sale } from '../types';
 import { useSales } from '../hooks/useSales';
 
 const SalesHistory: React.FC = () => {
-  const { getSales, getAllSales, getSalesByDate } = useSales();
+  const { getAllSales, getSalesByDate } = useSales();
 
   const [sales, setSales] = useState<Sale[]>([]);
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
   const [dateFilter, setDateFilter] = useState<string>('');
   const [showCalendar, setShowCalendar] = useState<boolean>(false);
-  const [filteredSales, setFilteredSales] = useState<Sale[]>([]);  
-  const [isFiltering, setIsFiltering] = useState<boolean>(false);  
+  const [filteredSales, setFilteredSales] = useState<Sale[]>([]);
+  const [isFiltering, setIsFiltering] = useState<boolean>(false);
 
   const loadSales = async () => {
     try {
@@ -61,7 +61,7 @@ const SalesHistory: React.FC = () => {
 
     fetchSalesForDate();
   }
-}, [dateFilter, sales]);
+}, [dateFilter, sales, getSalesByDate]);
 
   // Enhanced calendar functions
   const getCalendarDays = () => {
@@ -147,7 +147,8 @@ const SalesHistory: React.FC = () => {
                 id="date-filter"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                disabled={isFiltering}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
               />
               <button
                 onClick={() => setShowCalendar(!showCalendar)}
@@ -156,6 +157,9 @@ const SalesHistory: React.FC = () => {
                 📅 Calendar
               </button>
             </div>
+            {isFiltering && (
+              <p className="text-xs text-blue-600 mt-1 animate-pulse">Filtering sales…</p>
+            )}
 
             {/* Enhanced Calendar Dropdown - Fixed positioning */}
             {showCalendar && (
