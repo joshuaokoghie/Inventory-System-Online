@@ -26,8 +26,8 @@ interface SyncState {
   progress: number;
   error: string | null;
 }
-
-const API_BASE_URL = 'https://inventory-system-server-jh79.onrender.com/api';  
+const REAL_URL="https://inventory-system-server-jh79.onrender.com/api"
+const API_BASE_URL = 'delisted'; // Replace with your actual API base URL
 const CLOUD_SYNC_URL = 'not longer applicable';  
 
 const DesktopHeader: React.FC = () => {
