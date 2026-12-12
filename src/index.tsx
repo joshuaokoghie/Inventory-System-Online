@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { installApiAuth } from './lib/apiAuth';
+
+// Every request to the API carries the signed-in user's session from here on.
+installApiAuth();
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

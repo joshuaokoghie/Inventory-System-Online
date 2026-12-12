@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE_URL, setSelectedPharmacyId } from '../../lib/apiAuth';
+import { useOptionalAuth } from '../../auth/AuthGate';
 
 interface Pharmacy {
   id: string;
@@ -27,10 +29,12 @@ interface SyncState {
   error: string | null;
 }
 // const REAL_URL="https://inventory-system-server-jh79.onrender.com/api"
-const API_BASE_URL = 'https://inventory-system-server-jh79.onrender.com/api'; // Replace with your actual API base URL
+
 const CLOUD_SYNC_URL = 'not longer applicable';  
 
 const DesktopHeader: React.FC = () => {
+  // Only the main admin can switch, create or manage branches.
+  const isMainAdmin = useOptionalAuth()?.isMainAdmin ?? false;
   const [showPharmacyModal, setShowPharmacyModal] = useState(false);
   const [pharmacies, setPharmacies] = useState<Pharmacy[]>([]);
   const [currentPharmacy, setCurrentPharmacy] = useState<Pharmacy | null>(null);
@@ -213,6 +217,9 @@ const DesktopHeader: React.FC = () => {
       const result = await response.json();
       
       if (result.success && result.data) {
+        // The server keeps no "current pharmacy"; this device remembers the
+        // choice and sends it with every request (see lib/apiAuth).
+        setSelectedPharmacyId(result.data.id);
         setCurrentPharmacy(result.data);
         setShowPharmacyModal(false);
         // Refresh all data with new pharmacy context
@@ -441,12 +448,15 @@ const DesktopHeader: React.FC = () => {
                   Current: <span className="font-medium text-blue-600">{currentPharmacy.name}</span>
                 </p>
               )}
-              <div className="mt-2 text-xs text-gray-500 bg-blue-50 px-2 py-1 rounded">
-                {pharmacyCount.count} of {pharmacyCount.max_limit} pharmacies used
-              </div>
+              {isMainAdmin && (
+                <div className="mt-2 text-xs text-gray-500 bg-blue-50 px-2 py-1 rounded">
+                  {pharmacyCount.count} of {pharmacyCount.max_limit} pharmacies used
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col h-[calc(80vh-120px)]">
+              {isMainAdmin && (
               <div className="p-3 space-y-2 border-b border-gray-100">
                 <button 
                   onClick={() => {
@@ -496,6 +506,7 @@ const DesktopHeader: React.FC = () => {
                   <span className="text-gray-400">→</span>
                 </button>
               </div>
+              )}
 
               <div className="flex-1 overflow-y-auto">
                 <div className="p-3">

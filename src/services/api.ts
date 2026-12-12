@@ -1,20 +1,12 @@
 import { Product, Sale, CreateSaleRequest, TodaySalesSummary } from '../types';
 import { DashboardSummary, SalesTrend, CategoryDistribution, RecentSale, LowStockProduct } from '../types';
 
-const API_BASE_URL = 'https://inventory-system-server-jh79.onrender.com/api';
+import { API_BASE_URL, signOut } from '../lib/apiAuth';
 
 class ApiService {
+  // The signed-in user's token is added to every API request by lib/apiAuth.
   private getAuthHeaders(): HeadersInit {
-    const token = this.getAuthToken();
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-    };
-    
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    
-    return headers;
+    return { 'Content-Type': 'application/json' };
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -29,10 +21,8 @@ class ApiService {
       
       if (!response.ok) {
         if (response.status === 401) {
-          if (!endpoint.includes('/auth/verify-token')) {
-            this.clearAuthData();
-          }
-          throw new Error('Unauthorized. Please login again.');
+          await signOut(); // the session is gone: back to the sign-in screen
+          throw new Error('Your session has expired. Please sign in again.');
         }
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -281,108 +271,9 @@ class ApiService {
   }
 
 
-  // Authentication
-  async login(username: string, password: string): Promise<{ token: string; username: string }> {
-    try {
-      if (!username?.trim() || !password?.trim()) {
-        throw new Error('Please provide both username and password');
-      }
-
-      const result = await this.request<{ token: string; username: string }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
-
-      if (result.token) {
-        localStorage.setItem('authToken', result.token);
-        localStorage.setItem('username', result.username);
-      }
-
-      return result;
-    } catch (error) {
-      if (error instanceof Error) {
-        if (error.message.includes('401') || error.message.includes('Unauthorized')) {
-          throw new Error('Invalid username or password. Please try again.');
-        }
-        if (error.message.includes('Network') || error.message.includes('fetch')) {
-          throw new Error('Unable to connect to server. Please check your connection.');
-        }
-      }
-      throw new Error('Login failed. Please try again later.');
-    }
-  }
-
-  async verifyToken(token?: string): Promise<{ valid: boolean; username?: string }> {
-    try {
-      const authToken = token || localStorage.getItem('authToken');
-
-      console.log('🔐 verifyToken called, token from localStorage:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
-      
-      if (!authToken) {
-        return { valid: false };
-      }
-
-      console.log('📤 Sending token in Authorization header...');
-      const response = await fetch(`${API_BASE_URL}/auth/verify-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
-        body: JSON.stringify({ token: authToken }),
-      });
-
-      console.log('📥 Response status:', response.status);
-      
-      if (!response.ok) {
-        return { valid: false };
-      }
-
-      const data = await response.json();
-      console.log('✅ Verification response:', data);
-      
-      if (!data.success) {
-        return { valid: false };
-      }
-
-      return data.data;
-    } catch (error) {
-      console.warn('Token verification failed:', error);
-      return { valid: false };
-    }
-  }
-
+  // Sign-in and sign-out are handled by Supabase Auth (see src/auth).
   async logout(): Promise<void> {
-    try {
-      const token = localStorage.getItem('authToken');
-      
-      if (token) {
-        await this.request('/auth/logout', {
-          method: 'POST',
-        });
-      }
-    } catch (error) {
-      console.warn('Logout request failed:', error);
-    } finally {
-      this.clearAuthData();
-    }
-  }
-
-  getAuthToken(): string | null {
-    return localStorage.getItem('authToken');
-  }
-
-  getUsername(): string | null {
-    return localStorage.getItem('username');
-  }
-
-  isAuthenticated(): boolean {
-    return !!this.getAuthToken();
-  }
-
-  private clearAuthData(): void {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('username');
+    await signOut();
   }
 }
 

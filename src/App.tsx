@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Gatekeeper from './components/Gatekeeper';
+import AuthGate from './auth/AuthGate';
 import Layout from './components/Layout/Layout';
 import Dashboard from './pages/Dashboard';
 import PointOfSale from './pages/PointOfSale';
@@ -41,11 +41,11 @@ function App() {
   };
 
   return (
-    <Gatekeeper>
+    <AuthGate>
       <Layout activePage={currentPage} setActivePage={setCurrentPage}>
         {renderPage()}
       </Layout>
-    </Gatekeeper>
+    </AuthGate>
   );
 }
 

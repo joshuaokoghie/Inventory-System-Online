@@ -1,21 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Service, ServiceSale, ServiceStats, ServiceSalesStats } from '../types';
 
-const API_BASE_URL = 'https://inventory-system-server-jh79.onrender.com/api';
+import { API_BASE_URL } from '../lib/apiAuth';
 
-// Helper function to get auth headers (same as in api.ts)
-const getAuthHeaders = (): HeadersInit => {
-  const token = localStorage.getItem('auth_token');
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-  
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  
-  return headers;
-};
+// The signed-in user's token is added to every API request by lib/apiAuth.
+const getAuthHeaders = (): HeadersInit => ({ 'Content-Type': 'application/json' });
 
 export const useServices = () => {
   const [services, setServices] = useState<Service[]>([]);

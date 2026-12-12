@@ -1,45 +1,15 @@
-import { useState, useEffect } from 'react';
-import { apiService } from '../services/api';
+import { useOptionalAuth } from '../auth/AuthGate';
 
+// Everyone inside the app has signed in as a branch admin or the main admin
+// (AuthGate shows nothing else), so admin-only controls are always available.
+// What each admin may change is enforced by the server and the database.
 export const useAuthCheck = () => {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-
-  const checkAdminAuth = async (): Promise<boolean> => {
-    if (!apiService.isAuthenticated()) {
-      setIsAdmin(false);
-      return false;
-    }
-
-    try {
-      const result = await apiService.verifyToken();
-      if (result.valid) {
-        setIsAdmin(true);
-        return true;
-      } else {
-        await apiService.logout();
-        setIsAdmin(false);
-        return false;
-      }
-    } catch (error) {
-      console.error('Auth check failed:', error);
-      await apiService.logout();
-      setIsAdmin(false);
-      return false;
-    }
-  };
-
-  useEffect(() => {
-    const initializeAuth = async () => {
-      await checkAdminAuth();
-      setCheckingAuth(false);
-    };
-    initializeAuth();
-  }, []);
+  const auth = useOptionalAuth();
+  const isAdmin = !!auth;
 
   return {
     isAdmin,
-    checkingAuth,
-    checkAdminAuth
+    checkingAuth: false,
+    checkAdminAuth: async (): Promise<boolean> => isAdmin
   };
 };
