@@ -1,6 +1,8 @@
 // Sidebar.tsx - MOBILE OPTIMIZED
 import React from 'react';
 import { PageType } from '../../types/navigation';
+import { OWNER_ONLY_PAGES } from '../../types/ownerPages';
+import { useOptionalAuth } from '../../auth/AuthGate';
 
 interface SidebarProps {
   activePage: PageType;
@@ -9,7 +11,8 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, onMobileItemClick }) => {
-  const menuItems = [
+  const isMainAdmin = useOptionalAuth()?.isMainAdmin ?? false;
+  const allMenuItems = [
     { id: 'dashboard' as PageType, label: 'Dashboard', icon: '📊' },
     { id: 'pos' as PageType, label: 'Point of Sale', icon: '💳' },
     { id: 'inventory' as PageType, label: 'Inventory', icon: '📦' },
@@ -20,6 +23,9 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, onMobileIt
     { id: 'account' as PageType, label: 'Account', icon: '👤' },
     { id: 'settings' as PageType, label: 'Settings', icon: '⚙️' },
   ];
+  const menuItems = isMainAdmin
+    ? allMenuItems
+    : allMenuItems.filter((item) => !OWNER_ONLY_PAGES.includes(item.id));
 
   const handleItemClick = (page: PageType) => {
     setActivePage(page);

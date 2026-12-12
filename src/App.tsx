@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import AuthGate from './auth/AuthGate';
+import AuthGate, { useAuth } from './auth/AuthGate';
+import { OWNER_ONLY_PAGES } from './types/ownerPages';
 import Layout from './components/Layout/Layout';
 import Dashboard from './pages/Dashboard';
 import PointOfSale from './pages/PointOfSale';
@@ -12,11 +13,14 @@ import Settings from './pages/Settings';
 import Account from './pages/Account';
 import SalesHistory from './pages/SalesHistory';
 
-function App() {
+function Shell() {
+  const { isMainAdmin } = useAuth();
   const [currentPage, setCurrentPage] = useState<PageType>('pos');
+  // A branch admin never gets an owner-only page; show the till instead.
+  const page: PageType = !isMainAdmin && OWNER_ONLY_PAGES.includes(currentPage) ? 'pos' : currentPage;
 
   const renderPage = () => {
-    switch (currentPage) {
+    switch (page) {
       case 'dashboard':
         return <Dashboard />;
       case 'pos':
@@ -41,10 +45,16 @@ function App() {
   };
 
   return (
+    <Layout activePage={page} setActivePage={setCurrentPage}>
+      {renderPage()}
+    </Layout>
+  );
+}
+
+function App() {
+  return (
     <AuthGate>
-      <Layout activePage={currentPage} setActivePage={setCurrentPage}>
-        {renderPage()}
-      </Layout>
+      <Shell />
     </AuthGate>
   );
 }

@@ -1,11 +1,10 @@
 import { useOptionalAuth } from '../auth/AuthGate';
 
-// Everyone inside the app has signed in as a branch admin or the main admin
-// (AuthGate shows nothing else), so admin-only controls are always available.
-// What each admin may change is enforced by the server and the database.
+// As in the original design, adding, editing and deleting products is for the
+// owner (main admin) only. The worker (branch admin) sees Inventory read-only.
+// The server enforces the same rule.
 export const useAuthCheck = () => {
-  const auth = useOptionalAuth();
-  const isAdmin = !!auth;
+  const isAdmin = useOptionalAuth()?.isMainAdmin ?? false;
 
   return {
     isAdmin,
